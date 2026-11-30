@@ -3,6 +3,11 @@ import { z } from "zod";
 import { allowedOrigins, parseOriginPatterns, parseOrigins } from "./origins.js";
 import { describeDbUrl, productionDbUrlProblem } from "./dbUrl.js";
 
+const optionalString = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  z.string().trim().min(1).optional(),
+);
+
 const schema = z.object({
   DATABASE_URL: z.string().min(1),
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
@@ -20,9 +25,9 @@ const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   STRIPE_SECRET_KEY: z.string().optional(),
   // Razorpay online payments (UPI / cards). Backend only: the secret never reaches the frontend or the logs.
-  RAZORPAY_KEY_ID: z.string().trim().min(1).optional(),
-  RAZORPAY_KEY_SECRET: z.string().trim().min(1).optional(),
-  RAZORPAY_WEBHOOK_SECRET: z.string().trim().min(1).optional(), // set the same value in Razorpay Dashboard > Webhooks
+  RAZORPAY_KEY_ID: optionalString,
+  RAZORPAY_KEY_SECRET: optionalString,
+  RAZORPAY_WEBHOOK_SECRET: optionalString, // set the same value in Razorpay Dashboard > Webhooks
   RAZORPAY_ALLOW_LIVE: z.enum(["true", "false"]).default("false"), // live keys (rzp_live_) are refused unless this is "true"
   TAX_RATE_BPS: z.coerce.number().int().min(0).default(1800),
   DELIVERY_FEE_MINOR: z.coerce.number().int().min(0).default(2900),
@@ -33,16 +38,16 @@ const schema = z.object({
   ENABLE_COD: z.enum(["true", "false"]).default("true"),
   PINCODE_API_URL: z.string().url().default("https://api.postalpincode.in/pincode"),
   // Geoapify geocoding (server-side): reverse geocoding (pin -> address) and delivery address / PIN search.
-  GEOAPIFY_API_KEY: z.string().trim().min(1).optional(),
+  GEOAPIFY_API_KEY: optionalString,
   // Google sign-in. OAuth client IDs are public. GOOGLE_CLIENT_ID is the Web client (the website); the Android / iOS ones are for the mobile app.
   // Leave them all unset to hide the "Continue with Google" buttons.
-  GOOGLE_CLIENT_ID: z.string().trim().min(1).optional(),
-  GOOGLE_ANDROID_CLIENT_ID: z.string().trim().min(1).optional(),
-  GOOGLE_IOS_CLIENT_ID: z.string().trim().min(1).optional(),
+  GOOGLE_CLIENT_ID: optionalString,
+  GOOGLE_ANDROID_CLIENT_ID: optionalString,
+  GOOGLE_IOS_CLIENT_ID: optionalString,
   GEOAPIFY_URL: z.string().url().default("https://api.geoapify.com"),
   // AI voice shopping assistant (OpenAI Realtime over WebRTC). Backend only: the permanent key never reaches the browser, which gets a short-lived client secret.
   // Leave OPENAI_API_KEY unset to hide the voice assistant.
-  OPENAI_API_KEY: z.string().trim().min(1).optional(),
+  OPENAI_API_KEY: optionalString,
   OPENAI_REALTIME_MODEL: z.string().trim().min(1).default("gpt-realtime"),
   OPENAI_REALTIME_VOICE: z.string().trim().min(1).default("marin"),
   OPENAI_BASE_URL: z.string().url().default("https://api.openai.com"),

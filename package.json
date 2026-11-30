@@ -1,6 +1,9 @@
 {
   "name": "ice-cocktail-mixers-express",
   "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "concurrently -k -n api,web -c yellow,cyan \"npm --prefix server run dev\" \"npm --prefix client run dev:web\"",
     "test": "npm --prefix server test && npm --prefix client test",

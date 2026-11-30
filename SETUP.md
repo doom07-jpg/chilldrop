@@ -2,7 +2,7 @@
 
 This project has a React/Vite web client and a Node/Express API. It requires:
 
-- Node.js 20 or newer
+- Node.js 22.12 or newer
 - PostgreSQL 14 or newer
 - npm (installed with Node.js)
 
@@ -13,8 +13,8 @@ Run the commands from the project root.
 ### macOS
 
 ```bash
-brew install node@20
-brew link --overwrite node@20
+brew install node@22
+brew link --overwrite node@22
 node --version
 npm --version
 ```
@@ -24,13 +24,13 @@ npm --version
 Using [nvm](https://github.com/nvm-sh/nvm):
 
 ```bash
-nvm install 20
-nvm use 20
+nvm install 22
+nvm use 22
 node --version
 npm --version
 ```
 
-For a system package instead, use your distribution's Node.js 20 package and confirm `node --version` reports 20 or newer.
+For a system package instead, use your distribution's Node.js 22 package and confirm `node --version` reports 22.12 or newer.
 
 ### Windows
 
@@ -60,6 +60,23 @@ For Debian/Ubuntu:
 sudo apt update
 sudo apt install postgresql postgresql-contrib
 sudo service postgresql start
+```
+
+For local peer authentication, create a PostgreSQL role matching your Linux user and
+the development databases:
+
+```bash
+sudo -u postgres createuser --createdb "$USER"
+sudo -u postgres createdb -O "$USER" icemixers
+sudo -u postgres createdb -O "$USER" icemixers_ci
+sudo -u postgres psql -d icemixers -c "ALTER SCHEMA public OWNER TO \"$USER\""
+sudo -u postgres psql -d icemixers_ci -c "ALTER SCHEMA public OWNER TO \"$USER\""
+```
+
+Use a Unix socket in `server/.env` on Linux:
+
+```dotenv
+DATABASE_URL="postgresql://YOUR_LINUX_USER@localhost/icemixers?host=/var/run/postgresql&schema=public"
 ```
 
 For Fedora/RHEL, use the distribution's PostgreSQL packages and start the `postgresql` service.
@@ -122,6 +139,7 @@ npm run install:all
 
 ```bash
 cd server
+npx prisma generate
 npx prisma migrate deploy
 npm run db:seed
 cd ..
