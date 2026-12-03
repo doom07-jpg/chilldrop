@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { api, apiError } from "../lib/api";
 import type { Bundle, Category, Order, OrderStatus, Product } from "../lib/types";
 import { formatDateTime, formatMoney, minorToRupees, rupeesToMinor } from "../lib/format";
+import { useCategories } from "../lib/useCategories";
 import { useToast } from "../context/ToastContext";
 import { EmptyState, ErrorState, FieldError, Skeleton, useAsync } from "../components/ui";
 import { OrderAddress, StatusBadge, STATUS_LABEL } from "./Orders";
@@ -169,7 +170,7 @@ function ProductForm({ initial, cats, onDone }: { initial: PForm; cats: Category
 
 function Products() {
   const toast = useToast();
-  const cats = useAsync(() => api.get<{ categories: Category[] }>("/categories").then((r) => r.data.categories), []);
+  const cats = useCategories();
   const list = useAsync(() => api.get<{ products: Product[] }>("/products", { params: { includeInactive: true, pageSize: 60, sort: "newest" } }).then((r) => r.data.products), []);
   const [editing, setEditing] = useState<PForm | null>(null);
   const [stock, setStock] = useState<Record<string, string>>({});

@@ -13,7 +13,7 @@ export function CategoryNav({ categories, loading, error, onRetry }: { categorie
         <nav aria-label="Product categories" className="min-w-0 flex-1">
           <ul className="flex items-center justify-between gap-6 overflow-x-auto py-3 text-sm [scrollbar-width:none]">
             {loading ? Array.from({ length: 8 }).map((_, i) => <li key={i}><Skeleton className="h-5 w-24 rounded-full" /></li>)
-              : error ? <li className="flex items-center gap-3 text-sm text-danger" role="alert">Categories failed to load. <button className="font-semibold underline" onClick={onRetry}>Retry</button></li>
+              : error && !categories ? <li className="flex items-center gap-3 text-sm text-danger" role="alert">Categories failed to load. <button className="font-semibold underline" onClick={onRetry}>Retry</button></li>
               : (categories ?? []).map((c) => {
                 const on = active === c.slug;
                 return (
@@ -25,6 +25,7 @@ export function CategoryNav({ categories, loading, error, onRetry }: { categorie
                   </li>
                 );
               })}
+            {error && categories && <li className="sr-only" role="status">Showing saved categories while the latest list is unavailable.</li>}
           </ul>
         </nav>
         <Link to="/shop" className="hidden shrink-0 items-center gap-1.5 text-sm font-bold hover:underline sm:inline-flex">Shop all <ArrowRight className="h-3.5 w-3.5" aria-hidden /></Link>

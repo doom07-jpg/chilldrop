@@ -2,13 +2,14 @@ import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Boxes, Citrus, CupSoda, Droplet, MapPin, Martini, Package, Pipette, Plus, Sparkles, Truck, UtensilsCrossed, type LucideIcon } from "lucide-react";
 import { api } from "../lib/api";
-import type { Bundle, Category, Product } from "../lib/types";
+import type { Bundle, Product } from "../lib/types";
 import { useLocationCtx } from "../context/LocationContext";
 import { useCart } from "../context/CartContext";
 import { useToast } from "../context/ToastContext";
 import { cleanPin, pincodeError } from "../lib/pincode";
 import { formatMoney } from "../lib/format";
 import { deliveryFeeText, useAppConfig } from "../lib/useAppConfig";
+import { useCategories } from "../lib/useCategories";
 import { ErrorState, ProductGridSkeleton, Skeleton, useAsync } from "../components/ui";
 import { ProductGrid } from "../components/ProductCard";
 import { BundleGrid } from "./Bundles";
@@ -138,7 +139,7 @@ const FAQS: [string, string][] = [
 ];
 
 export default function Home() {
-  const cats = useAsync(() => api.get<{ categories: Category[] }>("/categories").then((r) => r.data.categories), []);
+  const cats = useCategories();
   // Best sellers are ranked by the catalogue's own popularity score. A failure is shown, with a retry, never hidden.
   const best = useAsync(() => api.get<{ products: Product[] }>("/products", { params: { sort: "popular", pageSize: 24 } }).then((r) => r.data.products), []);
   const bundles = useAsync(() => api.get<{ bundles: Bundle[] }>("/bundles").then((r) => r.data.bundles.slice(0, 4)), []);
@@ -166,7 +167,7 @@ export default function Home() {
 
       <Section label="Shop by category" title="What's on the menu?" plainTitle>
         {cats.loading ? <div className="grid grid-cols-4 gap-2 sm:gap-3 lg:grid-cols-8">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-20 sm:h-24" />)}</div>
-          : cats.error ? <ErrorState message={cats.error} onRetry={cats.reload} />
+          : cats.error && !cats.data ? <ErrorState message={cats.error} onRetry={cats.reload} />
           : <ul className="grid grid-cols-4 gap-2 sm:gap-3 lg:grid-cols-8">
             {(cats.data ?? []).map((c) => {
               const Icon = ICONS[c.slug] ?? Sparkles;
@@ -181,6 +182,7 @@ export default function Home() {
               );
             })}
           </ul>}
+        {cats.error && cats.data && <p className="sr-only" role="status">Showing saved categories while the latest list is unavailable.</p>}
       </Section>
 
       <Section label="Best sellers" eyebrowText="The every-gathering edit" title="Stock the good stuff." to="/shop?sort=popular" className="!pt-2">

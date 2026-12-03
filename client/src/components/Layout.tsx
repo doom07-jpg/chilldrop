@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { LayoutDashboard, LogOut, MapPin, Moon, Package, ShoppingBag, Sun, User as UserIcon, X } from "lucide-react";
-import { api } from "../lib/api";
 import type { Category } from "../lib/types";
 import { cleanPin, pincodeError } from "../lib/pincode";
 import { useAuth } from "../context/AuthContext";
@@ -10,7 +9,8 @@ import { useLocationCtx } from "../context/LocationContext";
 import { useTheme } from "../context/ThemeContext";
 import { CategoryNav } from "./CategoryNav";
 import { SearchBar } from "./SearchBar";
-import { ErrorBoundary, FieldError, Logo, useAsync } from "./ui";
+import { ErrorBoundary, FieldError, Logo } from "./ui";
+import { useCategories } from "../lib/useCategories";
 import { PinFeedback } from "./DeliveryInfo";
 import { VoiceAssistant } from "./VoiceAssistant";
 
@@ -167,7 +167,7 @@ function Footer({ categories }: { categories?: Category[] | null }) {
 export function Layout() {
   const { pathname } = useLocation();
   const admin = pathname.startsWith("/admin");
-  const cats = useAsync(() => api.get<{ categories: Category[] }>("/categories").then((r) => r.data.categories), []);
+  const cats = useCategories();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return (
     <div className="flex min-h-screen flex-col">

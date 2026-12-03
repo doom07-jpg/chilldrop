@@ -3,17 +3,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { resolveApiBase } from "./api";
 
-// Guards the environment setup: production builds must call the deployed backend, local development must stay on the local proxy,
+// Guards the environment setup: production uses the same-origin rewrite, local development uses the Vite proxy,
 // and nothing secret may live in a VITE_ variable (those are bundled into the browser).
 const root = path.resolve(__dirname, "../..");
 const read = (f: string) => (fs.existsSync(path.join(root, f)) ? fs.readFileSync(path.join(root, f), "utf8") : "");
 const value = (text: string, key: string) => text.split(/\r?\n/).filter((l) => !l.trim().startsWith("#")).map((l) => l.match(new RegExp(`^${key}=(.*)$`))?.[1]?.trim()).find((v) => v !== undefined);
 
 describe("frontend environment files", () => {
-  it("production builds use the deployed Render backend (with /api added automatically)", () => {
+  it("production builds use the same-origin API rewrite", () => {
     const url = value(read(".env.production"), "VITE_API_URL");
-    expect(url).toBe("https://ice-cocktail-mixers.onrender.com");
-    expect(resolveApiBase(url)).toBe("https://ice-cocktail-mixers.onrender.com/api");
+    expect(url).toBeUndefined();
+    expect(resolveApiBase(url)).toBe("/api");
   });
   it("local development files use the Vite proxy (empty) or a localhost backend, never the production host", () => {
     for (const f of [".env", ".env.development", ".env.local", ".env.development.local"]) {

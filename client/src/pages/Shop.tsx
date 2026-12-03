@@ -5,6 +5,7 @@ import { api } from "../lib/api";
 import type { Bundle, Category, Product } from "../lib/types";
 import { filtersToApiQuery, filtersToParams, parseFilters, type ShopFilters, type Sort } from "../lib/filters";
 import { loadSavedFilters, saveFilters } from "../lib/savedFilters";
+import { useCategories } from "../lib/useCategories";
 import { CoverImage, EmptyState, ErrorState, ProductGridSkeleton, Skeleton, useAsync } from "../components/ui";
 import { ProductGrid } from "../components/ProductCard";
 import { PriceFilter } from "../components/PriceFilter";
@@ -45,7 +46,7 @@ export default function Shop() {
   const [sp, setSp] = useSearchParams();
   const [drawer, setDrawer] = useState(false);
   const f = parseFilters(sp, slug);
-  const cats = useAsync(() => api.get<{ categories: Category[] }>("/categories").then((r) => r.data.categories), []);
+  const cats = useCategories();
   const category = cats.data?.find((c) => c.slug === (slug ?? f.category));
   const isBundles = slug === "party-bundles";
 
